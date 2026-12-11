@@ -1,0 +1,10 @@
+[run]
+omit =
+    lab/fixes/*
+    attacks/vectors/*
+    */tests/*
+    */__pycache__/*
+
+[report]
+show_missing = True
+skip_empty = True

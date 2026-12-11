@@ -1,0 +1,36 @@
+# Configuración de tooling. Los tests siguen en pytest.ini (no se duplica).
+
+[tool.ruff]
+line-length = 79
+target-version = "py311"
+extend-exclude = [
+    "lab/fixes",
+    "lab/vulns",
+    "cms/app.py",
+    "**/__pycache__",
+]
+
+[tool.ruff.lint]
+# Conjunto conservador: errores reales y orden de imports.
+select = ["E", "F", "W", "I"]
+# Se toleran lineas largas heredadas; el foco son bugs (F).
+ignore = ["E501"]
+
+[tool.black]
+line-length = 79
+target-version = ["py311"]
+extend-exclude = '''
+/(
+    lab/fixes
+  | lab/vulns
+)/
+'''
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+# Lenient: el objetivo es señalar, no bloquear. Se endurece gradualmente.
+check_untyped_defs = false
+disallow_untyped_defs = false
+warn_unused_ignores = false
+exclude = '(lab/fixes|lab/vulns|cms/app.py)'

@@ -1,0 +1,37 @@
+# Core CMS
+flask>=2.3
+flask-sqlalchemy>=3.0
+werkzeug>=2.3
+
+# Dashboard
+streamlit>=1.28
+plotly>=5.17
+streamlit-extras>=0.4
+streamlit-lottie>=0.0.5
+
+# AI - Groq (Llama 3.3)
+groq>=0.11
+
+# HTTP / utils
+requests>=2.31
+python-dotenv>=1.0
+
+# Para fix sugerido de file-upload (no requerido por el lab)
+python-magic>=0.4 ; sys_platform != "win32"
+
+# Parser HTML (CSRF detection con DOM)
+beautifulsoup4>=4.12
+
+# Tests (dev)
+pytest>=8.0
+pytest-cov>=4.0
+bandit>=1.7
+
+# Lint / formato / tipos (dev)
+ruff>=0.6
+black>=24.0
+mypy>=1.10
+pre-commit>=3.7
+
+# Reporte PDF (opcional)
+reportlab>=4.0

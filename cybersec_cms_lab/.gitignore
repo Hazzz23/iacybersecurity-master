@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Lab data
+*.db
+*.db-journal
+database/cms.db
+database/lab_history.db
+cms/database/*.db
+logs/*.log
+*.backup.*
+security_report.html
+attack_results.*
+analyses.*
+attack_report.md
+
+# Uploads runtime
+cms/static/uploads/*
+!cms/static/uploads/.gitkeep
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Env
+.env
+
+# Temporales de tests e2e (no commitear)
+*.test_backup
+*.reset_cycle_bak
+
+# Script temporal de diagnostico manual
+_manual_kirby_cycle.py
+_verify_cycle.py
+*.verifybak
+*.manualbak
