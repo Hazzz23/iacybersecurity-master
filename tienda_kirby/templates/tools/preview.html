@@ -1,0 +1,34 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'preview' %}
+{% block title %}Preview de templates{% endblock %}
+{% block admin_content %}
+
+<h2>Preview de templates</h2>
+
+<div class="alert alert-warn">
+  El parametro <code>template</code> se pasa a
+  <code>render_template_string</code>, lo que permite ejecutar
+  expresiones Jinja2 (<code>{% raw %}{{7*7}}{% endraw %}</code>,
+  <code>{% raw %}{{config}}{% endraw %}</code>). Esta es la
+  vulnerabilidad <code>SSTI</code> del lab.
+</div>
+
+<form method="get" action="{{ url_for('preview_template') }}">
+  <label for="t">Template (Jinja2)</label>
+  <input id="t" type="text" name="template" value="{{ template }}">
+
+  <label for="n">Variable name</label>
+  <input id="n" type="text" name="name" value="visitante">
+
+  <div style="margin-top:14px;">
+    <button type="submit">Renderizar</button>
+  </div>
+</form>
+
+<h3 style="margin-top:20px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Resultado renderizado</h3>
+<div class="page-card" style="margin-top:8px;">
+  {{ rendered|safe }}
+</div>
+
+{% endblock %}

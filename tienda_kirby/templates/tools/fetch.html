@@ -1,0 +1,29 @@
+{% extends "admin/_layout.html" %}
+{% block title %}URL fetcher{% endblock %}
+{% block admin_content %}
+
+<h2>URL fetcher</h2>
+
+<div class="alert alert-warn">
+  El servidor hace una peticion HTTP al URL que pongas
+  (<code>SSRF</code> intencional). Acepta esquemas
+  <code>file://</code> y permite recursos internos.
+</div>
+
+<form method="get" action="{{ url_for('fetch_url') }}">
+  <label for="u">URL</label>
+  <input id="u" type="text" name="url" value="{{ target }}"
+         placeholder="http://127.0.0.1:8000/api/users">
+  <div style="margin-top:14px;">
+    <button type="submit">Fetch</button>
+  </div>
+</form>
+
+{% if body %}
+<h3 style="margin-top:20px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Respuesta</h3>
+<pre style="background:#0d1014;color:#e6e8eb;padding:14px;border-radius:10px;
+            overflow-x:auto;font-size:.82rem;line-height:1.5;">{{ body }}</pre>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'ping' %}
+{% block title %}Ping tool{% endblock %}
+{% block admin_content %}
+
+<h2>Diagnostico de red</h2>
+
+<div class="alert alert-warn">
+  El parametro <code>host</code> se concatena directamente a un comando
+  shell (<code>shell=True</code>). Esta es la vulnerabilidad
+  <code>Command Injection</code> intencional.
+</div>
+
+<form method="post" action="{{ url_for('tools_ping') }}">
+  <label for="h">Host</label>
+  <input id="h" type="text" name="host"
+         value="{{ host_input or '' }}"
+         placeholder="127.0.0.1">
+  <div style="margin-top:14px;">
+    <button type="submit">Ping</button>
+  </div>
+</form>
+
+{% if output %}
+<h3 style="margin-top:20px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Salida</h3>
+<pre style="background:#0d1014;color:#e6e8eb;padding:14px;border-radius:10px;
+            overflow-x:auto;font-size:.82rem;line-height:1.5;">{{ output }}</pre>
+{% endif %}
+
+{% endblock %}
