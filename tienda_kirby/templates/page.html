@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ page['title'] }} &middot; Kirby Shop{% endblock %}
+{% block content %}
+
+<article class="page-card">
+  <h1>{{ page['title'] }}</h1>
+  {% if page['is_private'] %}
+    <span class="badge badge-private">privada</span>
+  {% else %}
+    <span class="badge badge-public">publica</span>
+  {% endif %}
+  <div class="body" style="margin-top:14px;">
+    {# VULNERABLE: render con |safe para reflejar XSS almacenado #}
+    {{ page['content']|safe }}
+  </div>
+</article>
+
+<article class="page-card">
+  <h1 style="font-size:1.3rem;">Comentarios</h1>
+  {% if comments %}
+    {% for c in comments %}
+      <div class="comment">
+        <div class="author">{{ c['author_name'] }}</div>
+        {# VULNERABLE: render |safe del contenido del comentario #}
+        <div class="body">{{ c['content']|safe }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p style="color:var(--txt-mid);font-style:italic;">
+      Aun no hay comentarios. Se el primero!
+    </p>
+  {% endif %}
+
+  <form method="post"
+        action="{{ url_for('add_comment', page_id=page['id']) }}"
+        class="comment-form">
+    <label for="cn">Nombre</label>
+    <input id="cn" type="text" name="author_name" required>
+    <label for="ce">Email</label>
+    <input id="ce" type="email" name="author_email" required>
+    <label for="cc">Comentario</label>
+    <textarea id="cc" name="content" required></textarea>
+    <div style="margin-top:14px;">
+      <button type="submit">Publicar comentario</button>
+    </div>
+  </form>
+</article>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Kirby Shop{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/kirby.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/animate.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/aos.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/hover-min.css') }}">
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+    .animate__animated { animation-duration: .55s; }
+    .kirby-nav .brand .heart {
+      display: inline-block;
+      animation: heartBeat 1.6s ease-in-out infinite;
+    }
+    @keyframes heartBeat {
+      0%,100% { transform: scale(1); }
+      25%     { transform: scale(1.18); }
+      50%     { transform: scale(0.95); }
+      75%     { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="kirby-nav animate__animated animate__fadeInDown">
+  <a href="{{ url_for('home') }}" class="brand">
+    Kirby <span class="heart">&hearts;</span> Shop
+  </a>
+  <nav>
+    <a href="{{ url_for('home') }}">Inicio</a>
+    <a href="{{ url_for('view_page', slug='catalogo') }}">Catalogo</a>
+    <a href="{{ url_for('search', q='') }}">Buscar</a>
+    {% if current_user %}
+      <a href="{{ url_for('admin_dashboard') }}">Panel</a>
+    {% endif %}
+  </nav>
+  <div class="session">
+    {% if current_user %}
+      <span>{{ current_user.username }}</span>
+      <a class="btn btn-outline" style="padding:6px 14px"
+         href="{{ url_for('logout') }}">Salir</a>
+    {% else %}
+      <a class="btn btn-outline" style="padding:6px 14px"
+         href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  Kirby Shop &middot; Laboratorio educativo &middot;
+  <code>localhost:8000</code>
+</footer>
+
+<script src="{{ url_for('static', filename='vendor/aos.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/vanilla-tilt.min.js') }}"></script>
+<script>
+  AOS.init({
+    duration: 550, easing: 'ease-out-cubic', once: true, offset: 50,
+    disable: function () {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var tiltEls = document.querySelectorAll('[data-tilt]');
+    if (tiltEls.length && window.VanillaTilt) {
+      VanillaTilt.init(tiltEls, { max: 5, speed: 500, glare: true, 'max-glare': 0.15, scale: 1.015 });
+    }
+  });
+</script>
+
+</body>
+</html>

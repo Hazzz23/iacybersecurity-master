@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Login &middot; Kirby Shop{% endblock %}
+{% block content %}
+
+<div class="form-card">
+  <div style="text-align:center;font-size:3rem;margin-bottom:8px;">
+    (&gt;^_^)&gt;
+  </div>
+  <h2>Login</h2>
+  <p class="sub">Accede a tu cuenta de Kirby Shop</p>
+
+  {% if error %}
+    <div class="alert alert-error">
+      <b>Error:</b> {{ error }}
+      {% if db_query %}
+        <pre>{{ db_query }}</pre>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('login') }}">
+    <label for="username">Usuario</label>
+    <input id="username" type="text" name="username"
+           placeholder="admin / user / cliente1" required>
+
+    <label for="password">Contrasena</label>
+    <input id="password" type="password" name="password"
+           placeholder="*****" required>
+
+    <div style="margin-top:18px;">
+      <button type="submit" style="width:100%;">Entrar</button>
+    </div>
+  </form>
+
+  <div class="alert alert-info" style="margin-top:18px;font-size:0.82rem;">
+    <b>Credenciales del lab:</b><br>
+    admin / admin123 &middot; user / password123 &middot; cliente1 / user789
+  </div>
+</div>
+
+{% endblock %}

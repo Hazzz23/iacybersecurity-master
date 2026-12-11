@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Buscar &middot; Kirby Shop{% endblock %}
+{% block content %}
+
+<div class="form-card" style="max-width:600px;margin-top:0;">
+  <h2>Buscador de peluches</h2>
+  <form method="get" action="{{ url_for('search') }}">
+    <label for="q">Que estas buscando?</label>
+    <input id="q" type="text" name="q" value="{{ q }}"
+           placeholder="Kirby, Waddle, Meta...">
+    <div style="margin-top:14px;">
+      <button type="submit">Buscar</button>
+    </div>
+  </form>
+</div>
+
+{% if q %}
+{# VULNERABLE: render con |safe para reflejar XSS reflejado #}
+<div class="page-card" style="margin-top:20px;">
+  <h1 style="font-size:1.4rem;">Resultados para: {{ q|safe }}</h1>
+  {% if products %}
+    <div class="grid" style="margin-top:14px;">
+      {% for p in products %}
+        <div class="card">
+          <div class="emoji">{{ p['emoji'] }}</div>
+          <h3>{{ p['name'] }}</h3>
+          <div class="desc">{{ p['description'] }}</div>
+          <div class="price">${{ '%.2f'|format(p['price']) }} MXN</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--txt-mid);">
+      Lo sentimos, no encontramos peluches de "<b>{{ q|safe }}</b>".
+    </p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
