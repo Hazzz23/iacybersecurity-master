@@ -1,0 +1,11 @@
+# Normaliza saltos de línea: LF en el repo para todo el texto.
+* text=auto eol=lf
+
+# Binarios (no tocar)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.db binary
+*.pdf binary

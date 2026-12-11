@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kirby AI Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bk:#020205; --w:#efefea;
+  --g1:#0c0c10; --g2:#161620; --g3:#262635; --g4:#454560;
+  --g5:#6a6a88; --g6:#9898b5;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bk);}
+body{font-family:'DM Sans',sans-serif;color:var(--w);cursor:none;-webkit-font-smoothing:antialiased;}
+
+/* CURSOR */
+#cr{position:fixed;width:9px;height:9px;background:var(--w);border-radius:50%;
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;}
+#cr2{position:fixed;width:34px;height:34px;border:1px solid rgba(239,239,234,.4);
+  border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+
+/* STARS */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* VIGNETTE */
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 38%,rgba(2,2,5,.92) 100%);}
+
+/* SCANLINES */
+.scl{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.05) 3px,rgba(0,0,0,.05) 4px);}
+
+/* PROGRESS */
+#bar{position:fixed;top:0;left:0;height:2px;background:var(--w);
+  z-index:400;width:0;box-shadow:0 0 16px rgba(239,239,234,.7);
+  transition:width .65s cubic-bezier(.22,1,.36,1);}
+
+/* DECK */
+.deck{position:relative;width:100vw;height:100vh;z-index:2;}
+
+/* ALL SLIDES HIDDEN BY DEFAULT */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:38px 64px 110px 64px;
+  opacity:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.slide.active{
+  opacity:1;
+  pointer-events:all;
+}
+
+/* NAV */
+.nav{position:fixed;bottom:30px;right:36px;display:flex;gap:10px;z-index:300;}
+.nb{width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(239,239,234,.18);background:rgba(239,239,234,.04);
+  color:var(--w);font-size:1.05rem;display:flex;align-items:center;justify-content:center;
+  cursor:none;backdrop-filter:blur(12px);
+  transition:border-color .25s,background .25s,transform .25s,color .25s;}
+.nb:hover{border-color:var(--w);background:var(--w);color:var(--bk);transform:scale(1.1);}
+
+#counter{position:fixed;bottom:42px;left:36px;
+  font-family:'Space Mono',monospace;font-size:.9rem;color:var(--g5);
+  letter-spacing:.14em;z-index:300;}
+#counter b{color:var(--w);}
+
+/* ───────── CONTENT ATOMS ───────── */
+
+.tag{font-family:'Space Mono',monospace;font-size:.95rem;letter-spacing:.26em;
+  color:var(--g5);text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.tag::before{content:'';width:22px;height:1px;background:var(--g5);}
+
+.H{font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,5vw,4.6rem);
+  line-height:.92;letter-spacing:.02em;margin-bottom:20px;flex-shrink:0;}
+.H .out{-webkit-text-stroke:1.5px var(--w);color:transparent;}
+
+.def{background:rgba(12,12,16,.92);border:1px solid var(--g3);
+  border-radius:3px;padding:20px 28px;position:relative;
+  backdrop-filter:blur(10px);margin-bottom:10px;flex-shrink:0;}
+.def::before{content:'';position:absolute;left:0;top:0;bottom:0;
+  width:2px;background:var(--w);border-radius:2px 0 0 2px;}
+.def p{font-size:1.3rem;line-height:1.6;color:var(--g6);}
+.def p b{color:var(--w);font-weight:600;}
+
+.steps{display:flex;flex-direction:column;gap:3px;flex:1;min-height:0;}
+.step{display:flex;gap:22px;align-items:flex-start;
+  background:rgba(12,12,16,.88);padding:14px 22px;
+  border-left:2px solid transparent;backdrop-filter:blur(6px);
+  transition:background .3s,border-left-color .3s,padding-left .3s;flex:1;min-height:0;}
+.step:hover{background:rgba(22,22,32,.96);border-left-color:var(--w);padding-left:30px;}
+.snum{font-family:'Space Mono',monospace;font-size:.92rem;color:var(--g5);
+  flex-shrink:0;padding-top:4px;min-width:50px;}
+.stitle{font-weight:700;font-size:1.25rem;margin-bottom:4px;color:var(--w);}
+.sdesc{font-size:1.08rem;color:var(--g6);line-height:1.5;}
+
+.gc{display:grid;gap:3px;flex:1;min-height:0;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:repeat(3,1fr);}
+
+.gcard{background:rgba(12,12,16,.9);padding:22px 26px;
+  backdrop-filter:blur(6px);min-height:0;
+  display:flex;flex-direction:column;
+  transition:background .3s,transform .35s cubic-bezier(.22,1,.36,1);}
+.gcard:hover{background:rgba(22,22,32,.96);transform:translateY(-4px);}
+.gcard .ico{font-family:'Space Mono',monospace;font-size:1.1rem;
+  color:var(--w);opacity:.5;margin-bottom:10px;display:block;}
+.gcard .gn{font-weight:700;font-size:1.22rem;margin-bottom:8px;color:var(--w);}
+.gcard .gd{font-size:1.08rem;color:var(--g6);line-height:1.55;flex:1;}
+.gcard .gt{display:inline-block;margin-top:10px;align-self:flex-start;
+  font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.1em;
+  border:1px solid var(--g4);padding:4px 11px;color:var(--g5);border-radius:2px;}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px;flex-shrink:0;}
+.stat{background:rgba(12,12,16,.9);padding:22px 22px;text-align:center;backdrop-filter:blur(6px);}
+.stat .sv{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:var(--w);line-height:1;}
+.stat .sl{font-family:'Space Mono',monospace;font-size:.9rem;letter-spacing:.14em;color:var(--g5);margin-top:8px;text-transform:uppercase;}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1;min-height:0;}
+.tcol{background:rgba(12,12,16,.9);padding:24px 26px;backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;min-height:0;}
+.tcol h3{font-family:'Bebas Neue',sans-serif;font-size:1.95rem;letter-spacing:.06em;margin-bottom:12px;color:var(--w);}
+.tcol ul{list-style:none;flex:1;}
+.tcol li{font-size:1.1rem;color:var(--g6);padding:10px 0;
+  border-bottom:1px solid var(--g3);line-height:1.5;
+  display:flex;gap:12px;align-items:flex-start;}
+.tcol li::before{content:'→';color:var(--w);flex-shrink:0;font-size:.95rem;padding-top:3px;}
+.tcol li b{color:var(--w);font-weight:600;}
+
+/* ───────── COVER ───────── */
+.cover{justify-content:center;align-items:flex-start;position:relative;overflow:hidden;
+  padding:38px 64px;}
+
+.c-eye{font-family:'Space Mono',monospace;font-size:.95rem;letter-spacing:.3em;
+  color:var(--g5);text-transform:uppercase;margin-bottom:18px;}
+.blink{animation:blk 1.1s step-end infinite;}
+@keyframes blk{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* COVER TITLE — glitch ONLY on this element */
+.c-title{font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4.5rem,9vw,8.2rem);
+  line-height:.88;letter-spacing:-.02em;
+  position:relative;display:inline-block;}
+.c-title .out{-webkit-text-stroke:1.5px var(--w);color:transparent;}
+
+/* glitch layers scoped to .c-title only */
+.c-title::before,
+.c-title::after{
+  content:attr(data-text);
+  position:absolute;top:0;left:0;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:inherit;line-height:inherit;letter-spacing:inherit;
+  white-space:pre;pointer-events:none;
+  width:100%;
+}
+.c-title::before{
+  color:rgba(160,160,255,.15);
+  animation:gl1 6s infinite 2s;
+  clip-path:polygon(0 18%,100% 18%,100% 36%,0 36%);}
+.c-title::after{
+  color:rgba(255,150,150,.1);
+  animation:gl2 6s infinite 2s;
+  clip-path:polygon(0 60%,100% 60%,100% 76%,0 76%);}
+@keyframes gl1{0%,92%,100%{transform:translate(0);}94%{transform:translate(-5px,2px);}96%{transform:translate(4px,-1px);}98%{transform:translate(-2px,0);}}
+@keyframes gl2{0%,90%,100%{transform:translate(0);}92%{transform:translate(6px,-2px);}95%{transform:translate(-4px,1px);}98%{transform:translate(2px,0);}}
+
+.c-line{height:1px;background:var(--w);margin:22px 0;width:0;
+  transition:width 1s .3s cubic-bezier(.22,1,.36,1);}
+.slide.active .c-line{width:80px;}
+
+.c-sub{font-size:1.32rem;font-weight:300;color:var(--g6);max-width:620px;line-height:1.65;}
+
+.c-names{position:absolute;bottom:90px;right:64px;text-align:right;}
+.c-names .lbl{font-family:'Space Mono',monospace;font-size:.88rem;
+  letter-spacing:.25em;color:var(--g5);margin-bottom:10px;}
+.c-names p{font-size:1.4rem;font-weight:500;line-height:1.7;color:var(--w);}
+
+/* orbit */
+.orb-wrap{position:absolute;right:7%;top:50%;transform:translateY(-60%);
+  width:240px;height:240px;pointer-events:none;}
+.orb{width:100%;height:100%;border-radius:50%;
+  border:1px solid rgba(239,239,234,.07);
+  animation:spin 22s linear infinite;position:relative;}
+.orb::before{content:'';position:absolute;top:-5px;left:50%;
+  width:8px;height:8px;border-radius:50%;background:var(--w);
+  transform:translateX(-50%);box-shadow:0 0 14px var(--w);}
+.orb2{position:absolute;inset:38px;border-radius:50%;
+  border:1px solid rgba(239,239,234,.04);
+  animation:spin 30s linear infinite reverse;}
+.orb2::before{content:'';position:absolute;bottom:-4px;left:50%;
+  width:5px;height:5px;border-radius:50%;
+  background:rgba(239,239,234,.6);transform:translateX(-50%);}
+.orb-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:5rem;
+  color:rgba(239,239,234,.032);animation:breathe 5s ease-in-out infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+
+/* ───────── FINAL ───────── */
+.final-slide{justify-content:center;align-items:center;text-align:center;overflow:hidden;
+  padding:38px 64px;}
+.fb{font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4.5rem,9vw,8.2rem);line-height:.88;position:relative;display:inline-block;}
+.fb .out{-webkit-text-stroke:1.5px var(--w);color:transparent;}
+/* glitch on final title only */
+.fb::before,.fb::after{
+  content:attr(data-text);position:absolute;top:0;left:0;
+  font-family:'Bebas Neue',sans-serif;font-size:inherit;line-height:inherit;
+  pointer-events:none;width:100%;}
+.fb::before{color:rgba(160,160,255,.15);animation:gl1 5s infinite 1s;clip-path:polygon(0 20%,100% 20%,100% 38%,0 38%);}
+.fb::after{color:rgba(255,150,150,.1);animation:gl2 5s infinite 1s;clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%);}
+.f-line{width:1px;height:0;background:var(--g4);margin:24px auto;
+  transition:height .7s .2s cubic-bezier(.22,1,.36,1);}
+.slide.active .f-line{height:60px;}
+.f-names p{font-size:1.45rem;font-weight:400;color:var(--g6);line-height:1.9;}
+.f-names b{color:var(--w);font-weight:700;}
+.f-lbl{font-family:'Space Mono',monospace;font-size:.9rem;letter-spacing:.22em;color:var(--g5);margin-top:20px;}
+
+/* ───────── STAGGER (per-child within slide) ───────── */
+.in .tag    {animation:up .65s .1s  both cubic-bezier(.22,1,.36,1);}
+.in .H      {animation:up .65s .19s both cubic-bezier(.22,1,.36,1);}
+.in .def    {animation:up .65s .3s  both cubic-bezier(.22,1,.36,1);}
+.in .def:nth-of-type(2){animation:up .65s .4s both cubic-bezier(.22,1,.36,1);}
+.in .stats  {animation:up .65s .28s both cubic-bezier(.22,1,.36,1);}
+.in .twocol {animation:up .65s .3s  both cubic-bezier(.22,1,.36,1);}
+
+.in .stat:nth-child(1){animation:up .55s .25s both cubic-bezier(.22,1,.36,1);opacity:0;}
+.in .stat:nth-child(2){animation:up .55s .35s both cubic-bezier(.22,1,.36,1);opacity:0;}
+.in .stat:nth-child(3){animation:up .55s .45s both cubic-bezier(.22,1,.36,1);opacity:0;}
+
+.in .steps  {animation:up .6s  .28s both cubic-bezier(.22,1,.36,1);}
+
+.in .gcard{opacity:0;}
+.in .gcard:nth-child(1){animation:up .55s .16s both cubic-bezier(.22,1,.36,1);}
+.in .gcard:nth-child(2){animation:up .55s .25s both cubic-bezier(.22,1,.36,1);}
+.in .gcard:nth-child(3){animation:up .55s .34s both cubic-bezier(.22,1,.36,1);}
+.in .gcard:nth-child(4){animation:up .55s .43s both cubic-bezier(.22,1,.36,1);}
+.in .gcard:nth-child(5){animation:up .55s .52s both cubic-bezier(.22,1,.36,1);}
+.in .gcard:nth-child(6){animation:up .55s .61s both cubic-bezier(.22,1,.36,1);}
+
+.in .step{opacity:0;}
+.in .step:nth-child(1){animation:lft .5s .1s  both cubic-bezier(.22,1,.36,1);}
+.in .step:nth-child(2){animation:lft .5s .18s both cubic-bezier(.22,1,.36,1);}
+.in .step:nth-child(3){animation:lft .5s .26s both cubic-bezier(.22,1,.36,1);}
+.in .step:nth-child(4){animation:lft .5s .34s both cubic-bezier(.22,1,.36,1);}
+.in .step:nth-child(5){animation:lft .5s .42s both cubic-bezier(.22,1,.36,1);}
+.in .step:nth-child(6){animation:lft .5s .5s  both cubic-bezier(.22,1,.36,1);}
+
+/* cover children */
+.in .c-eye  {animation:up .6s .1s  both cubic-bezier(.22,1,.36,1);}
+.in .c-title{animation:up .7s .2s  both cubic-bezier(.22,1,.36,1);}
+.in .c-sub  {animation:up .6s .48s both cubic-bezier(.22,1,.36,1);}
+.in .c-names{animation:up .6s .62s both cubic-bezier(.22,1,.36,1);}
+.in .orb-wrap{animation:fadein .8s .3s both cubic-bezier(.22,1,.36,1);}
+
+/* final children */
+.in .fb     {animation:up .7s .1s  both cubic-bezier(.22,1,.36,1);}
+.in .f-names{animation:up .6s .62s both cubic-bezier(.22,1,.36,1);}
+.in .f-lbl  {animation:up .5s .82s both cubic-bezier(.22,1,.36,1);}
+
+@keyframes up    {from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+@keyframes lft   {from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--bk);}
+::-webkit-scrollbar-thumb{background:var(--g3);}
+
+/* Adjust for shorter screens */
+@media (max-height: 800px){
+  .slide{padding:24px 50px 100px 50px;}
+  .H{font-size:clamp(2.4rem,4.2vw,3.6rem);margin-bottom:14px;}
+  .def{padding:14px 22px;margin-bottom:8px;}
+  .def p{font-size:1.1rem;line-height:1.5;}
+  .step{padding:10px 18px;}
+  .stitle{font-size:1.1rem;}
+  .sdesc{font-size:.98rem;line-height:1.45;}
+  .gcard{padding:16px 20px;}
+  .gcard .gn{font-size:1.1rem;}
+  .gcard .gd{font-size:.98rem;line-height:1.45;}
+  .stat{padding:16px;}
+  .stat .sv{font-size:3.5rem;}
+  .tcol{padding:18px 22px;}
+  .tcol h3{font-size:1.65rem;margin-bottom:10px;}
+  .tcol li{font-size:.98rem;padding:7px 0;line-height:1.4;}
+  .c-title{font-size:clamp(3.5rem,7vw,6.5rem);}
+  .c-sub{font-size:1.15rem;}
+  .fb{font-size:clamp(3.5rem,7vw,6.5rem);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="vig"></div>
+<div class="scl"></div>
+<div id="cr"></div>
+<div id="cr2"></div>
+<div id="bar"></div>
+
+<div class="deck">
+
+<!-- 1 COVER -->
+<div class="slide cover" id="s1">
+  <p class="c-eye">CETI · Desarrollo de Software · 2026 <span class="blink">_</span></p>
+  <h1 class="c-title" data-text="KIRBY AI SECURITY">
+    KIRBY<br>
+    <span class="out">AI</span><br>
+    SECURITY
+  </h1>
+  <div class="c-line"></div>
+  <p class="c-sub">Sistema automatizado de pruebas de penetración e inteligencia artificial para detectar y reparar vulnerabilidades en aplicaciones web.</p>
+  <div class="c-names">
+    <p class="lbl">// AUTORES</p>
+    <p>Israel Valeriano González</p>
+    <p>Haziel González Casas</p>
+  </div>
+  <div class="orb-wrap">
+    <div class="orb"><div class="orb2"></div></div>
+    <div class="orb-core">⬡</div>
+  </div>
+</div>
+
+<!-- 2 RESUMEN -->
+<div class="slide" id="s2">
+  <div class="tag">01 · Resumen</div>
+  <h2 class="H">El <span class="out">Problema</span> y la Solución</h2>
+  <div class="def">
+    <p>Los estudiantes egresan con <b>conocimiento limitado sobre seguridad web</b>. Vulnerabilidades como <b>SQLi, XSS y RCE</b> son poco exploradas en la práctica.</p>
+  </div>
+  <div class="def">
+    <p>Un <b>motor de pruebas de penetración</b> integrado con <b>IA (Groq / Llama 3.3)</b> para detectar, analizar y reparar fallos en un entorno controlado y didáctico.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sv">6+</div><div class="sl">tipos de ataques</div></div>
+    <div class="stat"><div class="sv">80%</div><div class="sl">tasa de mitigación</div></div>
+    <div class="stat"><div class="sv">$0</div><div class="sl">costo total</div></div>
+  </div>
+</div>
+
+<!-- 3 CONTEXTO -->
+<div class="slide" id="s3">
+  <div class="tag">02 · Contexto</div>
+  <h2 class="H">Justificación y <span class="out">Planteamiento</span></h2>
+  <div class="twocol">
+    <div class="tcol">
+      <h3>Justificación</h3>
+      <ul>
+        <li>Reduce la brecha entre <b>teoría y práctica</b> en seguridad web.</li>
+        <li>Retroalimentación <b>inmediata de la IA</b> con explicaciones en español.</li>
+        <li>Código corregido automáticamente como <b>herramienta formativa</b>.</li>
+        <li>Laboratorio controlado donde <b>fallar es parte del aprendizaje</b>.</li>
+      </ul>
+    </div>
+    <div class="tcol">
+      <h3>Planteamiento</h3>
+      <ul>
+        <li>Sin herramientas para experimentar con <b>vulnerabilidades reales</b>.</li>
+        <li>Soluciones comerciales <b>costosas y no educativas</b>.</li>
+        <li>Incapacidad de identificar <b>SQLi o XSS en código propio</b>.</li>
+        <li>Necesidad de un entorno donde <b>atacar y corregir sea seguro y legal</b>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 4 OBJETIVOS -->
+<div class="slide" id="s4">
+  <div class="tag">03 · Objetivos</div>
+  <h2 class="H">General y <span class="out">Específicos</span></h2>
+  <div class="def">
+    <p>Desarrollar un <b>sistema automatizado</b> que integre pentesting e IA para la <b>detección y reparación de vulnerabilidades</b> en aplicaciones Python/Flask con fines educativos.</p>
+  </div>
+  <div class="gc g2" style="margin-top:3px;">
+    <div class="gcard"><span class="ico">[CMS]</span><div class="gn">01 · CMS Vulnerable</div><div class="gd">Flask + SQLite con vulnerabilidades intencionales como banco de pruebas controlado.</div></div>
+    <div class="gcard"><span class="ico">[ATK]</span><div class="gn">02 · Motor de Ataques</div><div class="gd">Python automatizado: SQLi, XSS, RCE, IDOR, Path Traversal y Command Injection.</div></div>
+    <div class="gcard"><span class="ico">[AI]</span><div class="gn">03 · Módulo de IA</div><div class="gd">Groq / Llama 3.3: analiza código, genera explicación, CVSS y parches en JSON.</div></div>
+    <div class="gcard"><span class="ico">[UI]</span><div class="gn">04 · Dashboard</div><div class="gd">Streamlit: visualiza ataques, análisis IA y aplica parches con backup automático.</div></div>
+  </div>
+</div>
+
+<!-- 5 HIPÓTESIS -->
+<div class="slide" id="s5">
+  <div class="tag">04 · Hipótesis</div>
+  <h2 class="H">Supuestos de <span class="out">Funcionamiento</span></h2>
+  <div class="steps">
+    <div class="step"><span class="snum">H.01</span><div><div class="stitle">Detección ≥ 80%</div><div class="sdesc">El motor identificará al menos el 80% de las vulnerabilidades preprogramadas en el CMS de prueba.</div></div></div>
+    <div class="step"><span class="snum">H.02</span><div><div class="stitle">Análisis técnicamente correcto</div><div class="sdesc">El módulo de IA generará explicaciones con puntuación CVSS y categoría OWASP válidas.</div></div></div>
+    <div class="step"><span class="snum">H.03</span><div><div class="stitle">Parches funcionales</div><div class="sdesc">Los parches resolverán la vulnerabilidad sin romper la funcionalidad original de la aplicación.</div></div></div>
+    <div class="step"><span class="snum">H.04</span><div><div class="stitle">Validación comparativa</div><div class="sdesc">Pruebas antes y después de cada parche confirmarán la mitigación real de cada vulnerabilidad.</div></div></div>
+  </div>
+</div>
+
+<!-- 6 ESTADO DEL ARTE -->
+<div class="slide" id="s6">
+  <div class="tag">05 · Estado del Arte</div>
+  <h2 class="H">Contexto <span class="out">Teórico</span></h2>
+  <div class="gc g2">
+    <div class="gcard"><span class="ico">[OWASP]</span><div class="gn">OWASP Top 10</div><div class="gd">Estándar global de vulnerabilidades web. Base del proyecto: A03:2021 (Inyección) y A01:2021 (Control roto).</div><span class="gt">REFERENCIA BASE</span></div>
+    <div class="gcard"><span class="ico">[ZAP]</span><div class="gn">OWASP ZAP & Burp Suite</div><div class="gd">Herramientas de pentesting populares. No ofrecen componente formativo ni generan parches automáticos.</div><span class="gt">ESTADO ACTUAL</span></div>
+    <div class="gcard"><span class="ico">[AI]</span><div class="gn">AutoAttacker (DARPA)</div><div class="gd">Demuestra el uso de IA para razonamiento y ataque cibernético automatizado a gran escala.</div><span class="gt">PRECEDENTE IA</span></div>
+    <div class="gcard"><span class="ico">[LLM]</span><div class="gn">LLMs y Código Seguro</div><div class="gd">Modelos GPT y Llama demuestran viabilidad para analizar código y generar parches efectivos.</div><span class="gt">ÁREA EMERGENTE</span></div>
+  </div>
+</div>
+
+<!-- 7 METODOLOGÍA -->
+<div class="slide" id="s7">
+  <div class="tag">06 · Metodología</div>
+  <h2 class="H">6 Fases de <span class="out">Desarrollo</span></h2>
+  <div class="steps">
+    <div class="step"><span class="snum">F.01</span><div><div class="stitle">Diseño y Análisis</div><div class="sdesc">Selección de vulnerabilidades OWASP Top 10 y arquitectura: CMS Flask + motor Python + módulo Groq.</div></div></div>
+    <div class="step"><span class="snum">F.02</span><div><div class="stitle">Implementación del CMS</div><div class="sdesc">Aplicación Flask + SQLite con login, registro, páginas, archivos y comentarios con fallos intencionales.</div></div></div>
+    <div class="step"><span class="snum">F.03</span><div><div class="stitle">Motor de Ataques</div><div class="sdesc">Clase Python con métodos por tipo de ataque usando requests para interactuar con el CMS.</div></div></div>
+    <div class="step"><span class="snum">F.04</span><div><div class="stitle">Integración de IA</div><div class="sdesc">Módulo Groq con prompt especializado: devuelve explicación, CVSS, OWASP y parche en JSON.</div></div></div>
+    <div class="step"><span class="snum">F.05</span><div><div class="stitle">Dashboard Streamlit</div><div class="sdesc">Interfaz unificada: ejecución de ataques → visualización IA → aplicación de parches con backups.</div></div></div>
+    <div class="step"><span class="snum">F.06</span><div><div class="stitle">Pruebas y Validación</div><div class="sdesc">Ataques controlados sobre el CMS. Verificación antes/después de parches. Meta: mitigación ≥ 80%.</div></div></div>
+  </div>
+</div>
+
+<!-- 8 STACK -->
+<div class="slide" id="s8">
+  <div class="tag">07 · Tecnologías</div>
+  <h2 class="H">Stack <span class="out">Tecnológico</span></h2>
+  <div class="gc g3">
+    <div class="gcard"><span class="ico">[PY]</span><div class="gn">Python 3</div><div class="gd">Motor de ataques, lógica de negocio e integración con APIs externas.</div><span class="gt">LENGUAJE PRINCIPAL</span></div>
+    <div class="gcard"><span class="ico">[FL]</span><div class="gn">Flask + SQLite</div><div class="gd">CMS objetivo con vulnerabilidades intencionales. Sin servidor dedicado.</div><span class="gt">TARGET APP</span></div>
+    <div class="gcard"><span class="ico">[ST]</span><div class="gn">Streamlit</div><div class="gd">Dashboard interactivo para ataques, análisis IA y aplicación de parches.</div><span class="gt">FRONTEND</span></div>
+    <div class="gcard"><span class="ico">[GQ]</span><div class="gn">Groq · Llama 3.3</div><div class="gd">Análisis de código, CVSS, OWASP y generación de parches en JSON.</div><span class="gt">IA ENGINE</span></div>
+    <div class="gcard"><span class="ico">[JS]</span><div class="gn">HTML / CSS / JS</div><div class="gd">Front-end del CMS para simular ataques XSS del lado del cliente.</div><span class="gt">SOPORTE WEB</span></div>
+    <div class="gcard"><span class="ico">[GIT]</span><div class="gn">VS Code + Git</div><div class="gd">Entorno de desarrollo y control de versiones para colaboración.</div><span class="gt">DEV TOOLS</span></div>
+  </div>
+</div>
+
+<!-- 9 RESULTADOS -->
+<div class="slide" id="s9">
+  <div class="tag">08 · Resultados Esperados</div>
+  <h2 class="H">Lo que se <span class="out">Logrará</span></h2>
+  <div class="stats">
+    <div class="stat"><div class="sv">6</div><div class="sl">vulnerabilidades</div></div>
+    <div class="stat"><div class="sv">&gt;80%</div><div class="sl">mitigación</div></div>
+    <div class="stat"><div class="sv">ES</div><div class="sl">idioma del análisis</div></div>
+  </div>
+  <div class="gc g2">
+    <div class="gcard"><span class="ico">[DET]</span><div class="gn">Detección Automática</div><div class="gd">Al menos 6 tipos de vulnerabilidades identificadas automáticamente sin intervención manual.</div></div>
+    <div class="gcard"><span class="ico">[ANL]</span><div class="gn">Análisis Completo</div><div class="gd">La IA entrega: explicación, CVSS, categoría OWASP y código corregido en español.</div></div>
+    <div class="gcard"><span class="ico">[FIX]</span><div class="gn">Parches Sin Romper</div><div class="gd">Correcciones sin alterar la funcionalidad original, con backup automático.</div></div>
+    <div class="gcard"><span class="ico">[CYC]</span><div class="gn">Ciclo Completo</div><div class="gd">Flujo en el dashboard: ataque → detección → análisis IA → reparación.</div></div>
+  </div>
+</div>
+
+<!-- 10 CONCLUSIONES -->
+<div class="slide" id="s10">
+  <div class="tag">09 · Conclusiones</div>
+  <h2 class="H">Conclusiones y <span class="out">Trabajo Futuro</span></h2>
+  <div class="def">
+    <p>El proyecto demostrará la <b>viabilidad de automatizar la detección y corrección de vulnerabilidades</b> mediante IA, entregando un prototipo de pentesting educativo accesible para estudiantes.</p>
+  </div>
+  <div class="twocol" style="margin-top:3px;">
+    <div class="tcol">
+      <h3>Lo que Aprendemos</h3>
+      <ul>
+        <li>Programación avanzada en <b>Python</b> e integración de APIs.</li>
+        <li>Diseño de <b>dashboards interactivos</b> con Streamlit.</li>
+        <li>Comprensión del <b>ciclo ataque-defensa</b> en la web.</li>
+        <li>Experiencia con <b>LLMs</b> en tareas de seguridad reales.</li>
+      </ul>
+    </div>
+    <div class="tcol">
+      <h3>Trabajo Futuro</h3>
+      <ul>
+        <li>Ampliar catálogo a más <b>tipos de ataques y variantes</b>.</li>
+        <li>Mejorar precisión con técnicas de <b>fine-tuning</b>.</li>
+        <li>Extender el sistema a <b>Node.js y PHP</b>.</li>
+        <li>Modo <b>offline</b> con modelo local sin dependencia de API.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 11 FINAL -->
+<div class="slide final-slide" id="s11">
+  <h1 class="fb" data-text="KIRBY AI SECURITY">
+    KIRBY<br><span class="out">AI</span><br>SECURITY
+  </h1>
+  <div class="f-line"></div>
+  <div class="f-names">
+    <p><b>Israel</b> Valeriano González</p>
+    <p><b>Haziel</b> González Casas</p>
+  </div>
+  <p class="f-lbl">CETI · DESARROLLO DE SOFTWARE · 2026</p>
+</div>
+
+</div><!-- /deck -->
+
+<div id="counter"><b id="cur">1</b> / <span id="tot">11</span></div>
+<div class="nav">
+  <button class="nb" id="prev">&#8592;</button>
+  <button class="nb" id="next">&#8594;</button>
+</div>
+
+<script>
+/* ── STARS ── */
+(()=>{
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let W,H,S=[];
+  const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight;};
+  const init=()=>{S=[];for(let i=0;i<280;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.2,o:Math.random()*.65+.1,sp:Math.random()*.3+.04,ph:Math.random()*6.28});};
+  let t=0;
+  const draw=()=>{
+    ctx.clearRect(0,0,W,H);t+=.007;
+    for(const s of S){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fillStyle=`rgba(239,239,234,${s.o*(.55+.45*Math.sin(t*s.sp+s.ph))})`;ctx.fill();}
+    requestAnimationFrame(draw);
+  };
+  addEventListener('resize',()=>{resize();init();});
+  resize();init();draw();
+})();
+
+/* ── CURSOR ── */
+const cr=document.getElementById('cr'),cr2=document.getElementById('cr2');
+let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cr.style.left=mx+'px';cr.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr2.style.left=rx+'px';cr2.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* ── SLIDES ── */
+const slides=document.querySelectorAll('.slide');
+const N=slides.length;
+const bar=document.getElementById('bar');
+const curEl=document.getElementById('cur');
+document.getElementById('tot').textContent=N;
+let cur=0,busy=false;
+
+function goTo(n){
+  if(busy||n===cur||n<0||n>=N)return;
+  busy=true;
+
+  const from=slides[cur];
+  const to=slides[n];
+  cur=n;
+  curEl.textContent=cur+1;
+  bar.style.width=((cur+1)/N*100)+'%';
+
+  from.style.transition='opacity .35s ease';
+  from.style.opacity='0';
+  from.style.pointerEvents='none';
+  from.classList.remove('active','in');
+
+  setTimeout(()=>{
+    to.style.transition='none';
+    to.style.opacity='0';
+    to.classList.add('active');
+    to.getBoundingClientRect();
+    to.style.transition='opacity .45s cubic-bezier(.22,1,.36,1)';
+    to.style.opacity='1';
+    to.classList.add('in');
+    busy=false;
+  },320);
+}
+
+slides[0].style.opacity='1';
+slides[0].classList.add('active','in');
+
+document.getElementById('next').onclick=()=>goTo(cur+1);
+document.getElementById('prev').onclick=()=>goTo(cur-1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')goTo(cur+1);
+  if(e.key==='ArrowLeft')goTo(cur-1);
+});
+let tx=0;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(d<-45)goTo(cur+1);if(d>45)goTo(cur-1);});
+
+  window.addEventListener("keydown", function (event) {
+    console.log("Tecla detectada:", event.key);
+
+    if (event.key === "ArrowUp" || event.key === "PageDown") {
+        document.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'ArrowRight',
+            keyCode: 39,
+            bubbles: true
+        }));
+    }
+
+    if (event.key === "ArrowDown" || event.key === "PageUp") {
+        document.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'ArrowLeft',
+            keyCode: 37,
+            bubbles: true
+        }));
+    }
+  }, true);
+
+</script>
+</body>
+</html>
