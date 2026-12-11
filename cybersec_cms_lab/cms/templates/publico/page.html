@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="page-content">
+                <h1>{{ page.title }}</h1>
+                <p class="text-muted">
+                    <i class="fas fa-user me-1"></i>{{ page.author.username }}
+                    <i class="fas fa-calendar ms-3 me-1"></i>{{ page.created_at.strftime('%d/%m/%Y') }}
+                    <i class="fas fa-eye ms-3 me-1"></i>{{ page.views }} vistas
+                </p>
+                <hr>
+                
+                <!-- Vulnerable: XSS - El contenido se renderiza sin sanitizar -->
+                <div class="page-body">
+                    {{ page.content|safe }}
+                </div>
+                
+                {% if page.is_private %}
+                    <div class="alert alert-warning mt-4">
+                        <i class="fas fa-lock me-2"></i>Esta página está marcada como privada
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Comentarios -->
+            <div class="page-content mt-4">
+                <h4><i class="fas fa-comments me-2"></i>Comentarios</h4>
+                
+                <!-- Formulario de comentario - Vulnerable a XSS -->
+                <form method="POST" action="{{ url_for('add_comment', page_id=page.id) }}" class="mb-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <input type="text" name="author_name" class="form-control" placeholder="Tu nombre" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <input type="email" name="author_email" class="form-control" placeholder="Tu email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <textarea name="content" class="form-control" rows="3" placeholder="Escribe un comentario..." required></textarea>
+                        <small class="text-muted">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            Vulnerable: Prueba <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i>Comentar
+                    </button>
+                </form>
+                
+                <!-- Lista de comentarios - Vulnerable a XSS Almacenado -->
+                {% for comment in comments %}
+                    <div class="comment-box">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ comment.author_name }}</strong>
+                            <small class="text-muted">{{ comment.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                        </div>
+                        <p class="mb-0 mt-2">{{ comment.content|safe }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay comentarios aún.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

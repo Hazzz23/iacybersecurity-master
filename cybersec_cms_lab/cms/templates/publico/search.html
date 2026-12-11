@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="text-white mb-4"><i class="fas fa-search me-3"></i>Búsqueda</h1>
+            
+            <!-- Formulario de búsqueda - Vulnerable a XSS -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('search') }}">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Buscar..." 
+                                   value="{{ query }}" required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Buscar
+                            </button>
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            Vulnerable: Prueba <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+                        </small>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Resultados - XSS reflejado -->
+            {% if query %}
+                <div class="alert alert-info">
+                    <h5>Resultados para: {{ query|safe }}</h5>
+                </div>
+                
+                {% if pages %}
+                    {% for page in pages %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5>{{ page.title }}</h5>
+                                <p class="text-muted">{{ page.content[:150]|safe }}...</p>
+                                <a href="{{ url_for('view_page', slug=page.slug) }}" class="btn btn-sm btn-primary">
+                                    Ver página
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        No se encontraron resultados para '{{ query|safe }}'
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

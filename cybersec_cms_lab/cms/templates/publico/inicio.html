@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - CyberSec CMS{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div data-reveal class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+             style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:#c7d2fe; font-weight:600;">
+            <i class="fas fa-bolt-lightning" style="color:#fde047"></i>
+            Laboratorio de seguridad web
+        </div>
+        <h1 class="hero-title" data-reveal>CyberSec CMS Lab</h1>
+        <p class="hero-subtitle" data-reveal>
+            <span data-typed='["Aprende seguridad web atacando vulnerabilidades reales","Analiza con IA y aplica parches automáticos","Mide tu postura de seguridad en tiempo real"]'></span>
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap" data-reveal>
+            <a href="{{ url_for('blog') }}" class="btn btn-primary btn-lg btn-bubble">
+                <i class="fas fa-book-open me-2"></i>Ver Blog
+            </a>
+            {% if not session.user_id %}
+                <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg btn-bubble">
+                    <i class="fas fa-user-plus me-2"></i>Registrarse
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-4 mt-5" data-reveal style="font-size:.85rem;">
+            <span class="d-inline-flex align-items-center gap-2" style="color:rgba(255,255,255,.7)">
+                <i class="fas fa-bug" style="color:#fb7185"></i>OWASP Top 10
+            </span>
+            <span class="d-inline-flex align-items-center gap-2" style="color:rgba(255,255,255,.7)">
+                <i class="fas fa-robot" style="color:#a78bfa"></i>IA con parches automáticos
+            </span>
+            <span class="d-inline-flex align-items-center gap-2" style="color:rgba(255,255,255,.7)">
+                <i class="fas fa-chart-line" style="color:#4ade80"></i>Postura de seguridad medible
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-reveal>
+            <span class="d-inline-block px-3 py-1 rounded-pill mb-2"
+                  style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#c7d2fe; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:600;">Por qué este lab</span>
+            <h2 class="text-white" style="font-weight:700; letter-spacing:-.02em;">Aprende seguridad de forma práctica</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" data-reveal>
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-bug-slash"></i>
+                    </div>
+                    <h4 style="font-weight:700; letter-spacing:-.01em;">Vulnerabilidades reales</h4>
+                    <p class="text-muted mb-0">SQL Injection, XSS, RCE, IDOR y más en un entorno controlado.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-reveal>
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h4 style="font-weight:700; letter-spacing:-.01em;">IA integrada</h4>
+                    <p class="text-muted mb-0">Llama 3.3 analiza los ataques y genera parches automáticamente.</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-reveal>
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon" style="background:linear-gradient(135deg,#10b981,#3b82f6);">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <h4 style="font-weight:700; letter-spacing:-.01em;">Aprende hackeando</h4>
+                    <p class="text-muted mb-0">Entiende cómo funcionan los ataques y cómo defenderse.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if pages %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4" data-reveal>
+            <div>
+                <span class="d-inline-block px-3 py-1 rounded-pill mb-2"
+                      style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#c7d2fe; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:600;">Últimas publicaciones</span>
+                <h2 class="text-white mb-0" style="font-weight:700; letter-spacing:-.02em;">Contenido reciente</h2>
+            </div>
+            <a href="{{ url_for('blog') }}" class="btn btn-outline-light btn-sm btn-bubble">
+                Ver todo <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for page in pages %}
+                <div class="col-md-4" data-reveal>
+                    <div class="card h-100">
+                        <div class="card-body p-4">
+                            <h5 class="card-title" style="font-weight:700; letter-spacing:-.01em;">{{ page.title }}</h5>
+                            <p class="card-text text-muted" style="font-size:.85rem;">
+                                <i class="fas fa-user me-1"></i>{{ page.author.username }}
+                                <span class="mx-2">·</span>
+                                <i class="fas fa-calendar me-1"></i>{{ page.created_at.strftime('%d/%m/%Y') }}
+                            </p>
+                            <a href="{{ url_for('view_page', slug=page.slug) }}" class="btn btn-primary btn-sm btn-bubble">
+                                Leer más <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="py-5">
+    <div class="container" data-reveal>
+        <div class="card overflow-hidden" style="border-radius:28px;">
+            <div class="card-body p-5 position-relative">
+                <!-- decoración -->
+                <div class="position-absolute" style="top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(99,102,241,.18), transparent 65%); pointer-events:none;"></div>
+                <div class="position-absolute" style="bottom:-60px; left:-30px; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle, rgba(236,72,153,.15), transparent 65%); pointer-events:none;"></div>
+
+                <div class="row align-items-center position-relative">
+                    <div class="col-md-8">
+                        <span class="d-inline-block px-3 py-1 rounded-pill mb-2"
+                              style="background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(236,72,153,.15)); color:#6366f1; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700;">Comienza ahora</span>
+                        <h3 style="font-weight:800; letter-spacing:-.02em;">¿Listo para probar tus habilidades?</h3>
+                        <p class="mb-0 text-muted">Este CMS contiene múltiples vulnerabilidades esperando ser descubiertas. Usa el panel de ataque para encontrarlas y la IA para corregirlas.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg btn-bubble">
+                            <i class="fas fa-rocket me-2"></i>Empezar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
