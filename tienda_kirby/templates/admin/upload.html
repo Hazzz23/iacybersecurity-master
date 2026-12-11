@@ -1,0 +1,48 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'upload' %}
+{% block title %}Subir archivo{% endblock %}
+{% block admin_content %}
+
+<h2>Subir archivo</h2>
+
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="alert alert-warn">
+  Este endpoint <b>no valida</b> extension ni MIME real.
+  Acepta cualquier archivo (incluyendo <code>.php</code>, <code>.py</code>,
+  <code>.exe</code>) - es la vulnerabilidad <code>File Upload RCE</code>
+  intencional del lab.
+</div>
+
+<form method="post" action="{{ url_for('admin_upload') }}"
+      enctype="multipart/form-data">
+  <label for="f">Archivo</label>
+  <input id="f" type="file" name="file" required>
+  <div style="margin-top:14px;">
+    <button type="submit">Subir</button>
+  </div>
+</form>
+
+{% if files %}
+<h3 style="margin-top:24px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Archivos subidos</h3>
+<table>
+  <thead><tr><th>Nombre</th><th>URL publica</th></tr></thead>
+  <tbody>
+    {% for f in files %}
+    <tr>
+      <td><code>{{ f }}</code></td>
+      <td>
+        <a href="{{ url_for('static', filename='uploads/' + f) }}">
+          /static/uploads/{{ f }}
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

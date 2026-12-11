@@ -1,0 +1,24 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'upload' %}
+{% block title %}Archivo subido{% endblock %}
+{% block admin_content %}
+
+<h2>Archivo subido exitosamente</h2>
+
+<div class="alert alert-success">
+  Archivo <b>{{ original }}</b> guardado como
+  <code>{{ final_name }}</code>.
+</div>
+
+<div class="alert alert-info">
+  URL publica:
+  <a href="{{ public_url }}">{{ public_url }}</a><br>
+  <small>El archivo se sirve directamente, sin verificar tipo
+  ni autenticacion.</small>
+</div>
+
+<a class="btn btn-outline" href="{{ url_for('admin_upload') }}">
+  Subir otro
+</a>
+
+{% endblock %}

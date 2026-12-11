@@ -1,0 +1,35 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'new_page' %}
+{% block title %}Nueva pagina{% endblock %}
+{% block admin_content %}
+
+<h2>Nueva pagina</h2>
+
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{# Sin token CSRF: la vulnerabilidad esta intencionalmente presente #}
+<form method="post" action="{{ url_for('admin_new_page') }}">
+  <label for="t">Titulo</label>
+  <input id="t" type="text" name="title" required>
+
+  <label for="s">Slug</label>
+  <input id="s" type="text" name="slug" placeholder="ej. promociones">
+
+  <label for="c">Contenido (HTML)</label>
+  <textarea id="c" name="content" rows="8"
+            placeholder="Texto, HTML, lo que quieras..."></textarea>
+
+  <label style="display:flex;align-items:center;gap:8px;margin-top:14px;">
+    <input type="checkbox" name="is_published" checked
+           style="width:auto;">
+    <span style="margin:0;">Publicar inmediatamente</span>
+  </label>
+
+  <div style="margin-top:18px;">
+    <button type="submit">Crear pagina</button>
+  </div>
+</form>
+
+{% endblock %}

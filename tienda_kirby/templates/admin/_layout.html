@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="section-title" style="margin-top:0;">Panel de administracion</h1>
+
+<div class="admin-shell">
+  <aside class="admin-side">
+    <h4>Navegacion</h4>
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="{% if active=='dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('admin_pages_list') }}"
+       class="{% if active=='pages' %}active{% endif %}">Paginas</a>
+    <a href="{{ url_for('admin_new_page') }}"
+       class="{% if active=='new_page' %}active{% endif %}">+ Nueva pagina</a>
+    <a href="{{ url_for('admin_upload') }}"
+       class="{% if active=='upload' %}active{% endif %}">Subir archivo</a>
+    <a href="{{ url_for('tools_ping') }}"
+       class="{% if active=='ping' %}active{% endif %}">Ping tool</a>
+    <a href="{{ url_for('preview_template') }}"
+       class="{% if active=='preview' %}active{% endif %}">Preview</a>
+    <a href="{{ url_for('api_users') }}">API users</a>
+  </aside>
+  <section class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </section>
+</div>
+
+{% endblock %}

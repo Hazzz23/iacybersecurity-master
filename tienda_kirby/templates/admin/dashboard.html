@@ -1,0 +1,87 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'dashboard' %}
+{% block title %}Dashboard admin &middot; Kirby Shop{% endblock %}
+{% block admin_content %}
+
+<h2>Dashboard</h2>
+
+<div class="alert alert-info">
+  Bienvenido <b>{{ current_user.username }}</b>
+  ({% if current_user.role %}{{ current_user.role }}{% endif %}).
+  Este es el panel admin de Kirby Shop.
+</div>
+
+<div class="stat-row">
+  <div class="stat">
+    <div class="label">Paginas</div>
+    <div class="value">{{ pages|length }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Productos</div>
+    <div class="value">{{ products|length }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Archivos</div>
+    <div class="value">{{ files|length }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Comentarios</div>
+    <div class="value">{{ comments|length }}</div>
+  </div>
+</div>
+
+<h3 style="margin-top:20px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Paginas</h3>
+<table>
+  <thead><tr><th>ID</th><th>Titulo</th><th>Slug</th>
+              <th>Visibilidad</th><th>Acciones</th></tr></thead>
+  <tbody>
+    {% for p in pages %}
+    <tr>
+      <td>{{ p['id'] }}</td>
+      <td>{{ p['title'] }}</td>
+      <td><code>{{ p['slug'] }}</code></td>
+      <td>
+        {% if p['is_private'] %}
+          <span class="badge badge-private">privada</span>
+        {% else %}
+          <span class="badge badge-public">publica</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('admin_edit_page', id=p['id']) }}">editar</a>
+        &middot;
+        <a href="{{ url_for('view_page', slug=p['slug']) }}">ver</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if comments %}
+<h3 style="margin-top:24px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Ultimos comentarios</h3>
+{% for c in comments %}
+  <div class="comment">
+    <div class="author">{{ c['author_name'] }}
+      <span style="color:var(--txt-dim);font-weight:400;">
+        &middot; pagina #{{ c['page_id'] }}</span>
+    </div>
+    <div class="body">{{ c['content']|safe }}</div>
+  </div>
+{% endfor %}
+{% endif %}
+
+{% if files %}
+<h3 style="margin-top:24px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Archivos subidos</h3>
+<ul style="font-family:'JetBrains Mono',monospace;font-size:.85rem;">
+  {% for f in files %}
+    <li>
+      <a href="{{ url_for('static', filename='uploads/' + f) }}">{{ f }}</a>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% endblock %}

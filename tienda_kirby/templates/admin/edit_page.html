@@ -1,0 +1,39 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'pages' %}
+{% block title %}Editar pagina #{{ page['id'] }}{% endblock %}
+{% block admin_content %}
+
+<h2>Editar pagina #{{ page['id'] }}</h2>
+
+{% if page['is_private'] %}
+  <div class="alert alert-warn">
+    Esta pagina esta marcada como <b>privada</b>.
+    Cualquier usuario autenticado puede acceder a ella cambiando el ID en
+    la URL (vulnerabilidad <code>IDOR</code> intencional del lab).
+  </div>
+{% endif %}
+
+<form method="post" action="{{ url_for('admin_edit_page', id=page['id']) }}">
+  <label for="t">Titulo</label>
+  <input id="t" type="text" name="title" value="{{ page['title'] }}" required>
+
+  <label for="s">Slug</label>
+  <input id="s" type="text" value="{{ page['slug'] }}" disabled>
+
+  <label for="c">Contenido (HTML)</label>
+  <textarea id="c" name="content" rows="10">{{ page['content'] }}</textarea>
+
+  <div style="margin-top:18px;display:flex;gap:10px;">
+    <button type="submit">Guardar cambios</button>
+    <a class="btn btn-outline"
+       href="{{ url_for('view_page', slug=page['slug']) }}">Ver pagina</a>
+  </div>
+</form>
+
+<h3 style="margin-top:24px;font-family:'Fredoka One',cursive;
+           color:var(--pink-500);">Vista previa renderizada</h3>
+<div class="page-card" style="margin-top:8px;">
+  <div class="body">{{ page['content']|safe }}</div>
+</div>
+
+{% endblock %}

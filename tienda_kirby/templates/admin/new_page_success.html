@@ -1,0 +1,21 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'pages' %}
+{% block title %}Pagina creada{% endblock %}
+{% block admin_content %}
+
+<h2>Pagina creada exitosamente</h2>
+
+<div class="alert alert-success">
+  La pagina <b>{{ title }}</b> se ha guardado con slug
+  <code>{{ slug }}</code>.
+</div>
+
+<div style="display:flex;gap:10px;margin-top:16px;">
+  <a class="btn" href="{{ url_for('view_page', slug=slug) }}">Ver pagina</a>
+  <a class="btn btn-outline"
+     href="{{ url_for('admin_pages_list') }}">Volver a la lista</a>
+  <a class="btn btn-outline"
+     href="{{ url_for('admin_new_page') }}">Crear otra</a>
+</div>
+
+{% endblock %}
