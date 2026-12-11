@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Admin - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 admin-sidebar">
+            <h5 class="px-4 mb-4 d-flex align-items-center gap-2">
+                <i class="fas fa-gauge-high"></i>Admin
+            </h5>
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="{{ url_for('admin_dashboard') }}">
+                    <i class="fas fa-gauge-high me-2"></i>Dashboard
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_pages') }}">
+                    <i class="fas fa-file-lines me-2"></i>Páginas
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_files') }}">
+                    <i class="fas fa-cloud-arrow-up me-2"></i>Archivos
+                </a>
+                <a class="nav-link" href="{{ url_for('home') }}" target="_blank">
+                    <i class="fas fa-arrow-up-right-from-square me-2"></i>Ver sitio
+                </a>
+            </nav>
+
+            <div class="mt-5 mx-3">
+                <div class="p-3 rounded-3" style="background:rgba(244,114,182,.1); border:1px solid rgba(244,114,182,.25);">
+                    <div class="d-flex align-items-center gap-2 mb-2" style="color:#fda4af; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;">
+                        <i class="fas fa-bug"></i>Vulnerable
+                    </div>
+                    <ul class="mb-0 ps-3" style="font-size:.78rem; color:rgba(255,255,255,.65); line-height:1.7;">
+                        <li>IDOR en edición</li>
+                        <li>File Upload RCE</li>
+                        <li>XSS en contenido</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 py-4">
+            <div class="container">
+                <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4" data-reveal>
+                    <div>
+                        <span class="d-inline-block px-3 py-1 rounded-pill mb-2"
+                              style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#c7d2fe; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:600;">Panel principal</span>
+                        <h2 class="text-white mb-0" style="font-weight:800; letter-spacing:-.02em;">Dashboard</h2>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('admin_new_page') }}" class="btn btn-primary btn-bubble">
+                            <i class="fas fa-plus me-2"></i>Nueva página
+                        </a>
+                        <a href="{{ url_for('admin_files') }}" class="btn btn-outline-light btn-bubble">
+                            <i class="fas fa-cloud-arrow-up me-2"></i>Subir archivo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-4 mb-4">
+                    {% set stats_items = [
+                        ('total_users',    'Usuarios',    'fa-users',         '#6366f1', '#8b5cf6'),
+                        ('total_pages',    'Páginas',     'fa-file-lines',    '#8b5cf6', '#ec4899'),
+                        ('total_files',    'Archivos',    'fa-cloud',         '#06b6d4', '#3b82f6'),
+                        ('total_comments', 'Comentarios', 'fa-comments',      '#10b981', '#34d399')
+                    ] %}
+                    {% for key, label, icon, c1, c2 in stats_items %}
+                    <div class="col-md-3" data-reveal>
+                        <div class="stat-card position-relative overflow-hidden">
+                            <div class="position-absolute" style="top:-30px; right:-30px; width:110px; height:110px; border-radius:50%;
+                                background:radial-gradient(circle, {{ c1 }}33, transparent 70%); pointer-events:none;"></div>
+                            <div class="d-flex align-items-center justify-content-center mb-3 mx-auto"
+                                 style="width:48px; height:48px; border-radius:14px;
+                                        background:linear-gradient(135deg, {{ c1 }}, {{ c2 }});
+                                        box-shadow:0 10px 24px -8px {{ c1 }}88; color:white;">
+                                <i class="fas {{ icon }}" style="font-size:1.1rem;"></i>
+                            </div>
+                            <div class="stat-number" data-countup="{{ stats[key] }}">0</div>
+                            <p class="text-muted mb-0 mt-2" style="font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; font-weight:600;">{{ label }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Vulnerability Info + IA -->
+                <div class="row g-4">
+                    <div class="col-lg-7" data-reveal>
+                        <div class="card h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="d-inline-grid place-items-center"
+                                              style="width:36px;height:36px;border-radius:10px;
+                                                     background:linear-gradient(135deg,#ef4444,#dc2626);color:white;">
+                                            <i class="fas fa-bug"></i>
+                                        </span>
+                                        <h5 class="mb-0" style="font-weight:700; letter-spacing:-.01em;">Vulnerabilidades activas</h5>
+                                    </div>
+                                    <span class="badge" style="background:rgba(239,68,68,.15); color:#dc2626; font-weight:600; padding:6px 10px; border-radius:999px; border:1px solid rgba(239,68,68,.3);">6 activas</span>
+                                </div>
+                                <ul class="list-unstyled mb-0" style="font-size:.9rem;">
+                                    {% set vulns = [
+                                        ('SQL Injection',     'Login',                "admin'--",                          '#ef4444'),
+                                        ('XSS',               'Comentarios / páginas', '<script>alert(1)</script>',         '#f59e0b'),
+                                        ('File Upload RCE',   'Subida de archivos',   'shell.php',                          '#dc2626'),
+                                        ('IDOR',              'Edición de páginas',   'Cambiar ID en URL',                  '#f97316'),
+                                        ('Path Traversal',    'Descarga de archivos', '../../../etc/passwd',                '#a855f7'),
+                                        ('Command Injection', 'Herramienta ping',     '127.0.0.1; whoami',                  '#dc2626')
+                                    ] %}
+                                    {% for name, where, payload, color in vulns %}
+                                    <li class="d-flex align-items-start gap-3 py-2"
+                                        style="border-bottom: 1px solid rgba(99,102,241,.08);">
+                                        <span class="d-inline-block mt-1 flex-shrink-0"
+                                              style="width:8px; height:8px; border-radius:50%; background:{{ color }};
+                                                     box-shadow: 0 0 0 3px {{ color }}22;"></span>
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <strong>{{ name }}</strong>
+                                                <span class="text-muted" style="font-size:.78rem;">· {{ where }}</span>
+                                            </div>
+                                            <code style="font-size:.78rem; background:#f1f5f9; padding:2px 8px; border-radius:6px; color:#1a1640;">{{ payload }}</code>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5" data-reveal>
+                        <div class="card h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <span class="d-inline-grid place-items-center"
+                                          style="width:36px;height:36px;border-radius:10px;
+                                                 background:linear-gradient(135deg,#3b82f6,#06b6d4);color:white;">
+                                        <i class="fas fa-robot"></i>
+                                    </span>
+                                    <h5 class="mb-0" style="font-weight:700; letter-spacing:-.01em;">Integración con IA</h5>
+                                </div>
+                                <p class="text-muted" style="font-size:.92rem;">Flujo automatizado de ataque → análisis → parche.</p>
+                                <ol class="ps-3 mb-4" style="font-size:.9rem; line-height:1.8;">
+                                    <li>Ejecuta un ataque desde el panel</li>
+                                    <li>La IA analiza el código vulnerable</li>
+                                    <li>Recibe un parche corregido</li>
+                                    <li>Aplica el fix automáticamente</li>
+                                </ol>
+                                <a href="/attack-panel" class="btn btn-primary w-100 btn-bubble">
+                                    <i class="fas fa-rocket me-2"></i>Ir al panel de ataque
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

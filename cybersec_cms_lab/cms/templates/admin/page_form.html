@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if page else 'Nueva' }} Página - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 admin-sidebar">
+            <h5 class="text-white px-4 mb-4">
+                <i class="fas fa-cog me-2"></i>Admin
+            </h5>
+            <nav class="nav flex-column">
+                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a class="nav-link active" href="{{ url_for('admin_pages') }}">
+                    <i class="fas fa-file-alt me-2"></i>Páginas
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_files') }}">
+                    <i class="fas fa-upload me-2"></i>Archivos
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-10 py-4">
+            <div class="container">
+                <h2 class="mb-4">{{ 'Editar' if page else 'Nueva' }} Página</h2>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Título</label>
+                                <input type="text" name="title" class="form-control" 
+                                       value="{{ page.title if page else '' }}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Slug (URL amigable)</label>
+                                <input type="text" name="slug" class="form-control" 
+                                       value="{{ page.slug if page else '' }}" required>
+                                <small class="text-muted">ej. mi-pagina (sin espacios)</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Contenido (HTML permitido)</label>
+                                <textarea name="content" class="form-control" rows="15" required>{{ page.content if page else '' }}</textarea>
+                                <small class="text-muted">
+                                    <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                    Vulnerable: Se acepta HTML sin sanitizar. Prueba: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+                                </small>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input type="checkbox" name="is_published" class="form-check-input" 
+                                               id="is_published" {{ 'checked' if page and page.is_published else '' }}>
+                                        <label class="form-check-label" for="is_published">
+                                            Publicada
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input type="checkbox" name="is_private" class="form-check-input" 
+                                               id="is_private" {{ 'checked' if page and page.is_private else '' }}>
+                                        <label class="form-check-label" for="is_private">
+                                            Página Privada
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Guardar
+                                </button>
+                                <a href="{{ url_for('admin_pages') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

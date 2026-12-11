@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Archivos - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 admin-sidebar">
+            <h5 class="text-white px-4 mb-4">
+                <i class="fas fa-cog me-2"></i>Admin
+            </h5>
+            <nav class="nav flex-column">
+                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_pages') }}">
+                    <i class="fas fa-file-alt me-2"></i>Páginas
+                </a>
+                <a class="nav-link active" href="{{ url_for('admin_files') }}">
+                    <i class="fas fa-upload me-2"></i>Archivos
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-10 py-4">
+            <div class="container">
+                <h2 class="mb-4">Gestión de Archivos</h2>
+                
+                <!-- Upload Form - Vulnerable -->
+                <div class="card mb-4 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <i class="fas fa-upload me-2"></i>Subir Archivo
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('admin_upload') }}" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <input type="file" name="file" class="form-control" required>
+                                <small class="text-muted">
+                                    <i class="fas fa-exclamation-triangle text-danger me-1"></i>
+                                    <strong>Vulnerable:</strong> No valida extensiones. Prueba subir un archivo <code>.php</code>
+                                </small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload me-2"></i>Subir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- File List -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-folder me-2"></i>Archivos Subidos
+                    </div>
+                    <div class="card-body">
+                        {% if files %}
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Archivo</th>
+                                        <th>Tamaño</th>
+                                        <th>Subido por</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for file in files %}
+                                        <tr>
+                                            <td>{{ file.original_name }}</td>
+                                            <td>{{ "%.2f"|format(file.file_size / 1024) }} KB</td>
+                                            <td>{{ file.uploader.username }}</td>
+                                            <td>{{ file.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                            <td>
+                                                <a href="{{ url_for('download_file', filename=file.filename) }}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="text-muted text-center py-4">No hay archivos subidos</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Vulnerability Info -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <i class="fas fa-bug me-2"></i>Vulnerabilidad: File Upload RCE
+                            </div>
+                            <div class="card-body">
+                                <p>La subida de archivos permite cargar archivos ejecutables (<code>.php</code>, <code>.py</code>, etc.)</p>
+                                <p><strong>Payload:</strong></p>
+                                <pre class="code-block">&lt;?php system($_GET['cmd']); ?&gt;</pre>
+                                <p class="mb-0"><strong>Fix:</strong> Validar extensión y MIME type, usar whitelist.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-warning">
+                            <div class="card-header bg-warning text-dark">
+                                <i class="fas fa-bug me-2"></i>Vulnerabilidad: Path Traversal
+                            </div>
+                            <div class="card-body">
+                                <p>La descarga de archivos permite path traversal.</p>
+                                <p><strong>Payload:</strong></p>
+                                <code>/download/../../../etc/passwd</code>
+                                <p class="mb-0 mt-2"><strong>Fix:</strong> Validar que el archivo esté dentro del directorio permitido.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

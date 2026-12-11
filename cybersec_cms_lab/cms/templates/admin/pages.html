@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Páginas - CyberSec CMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 admin-sidebar">
+            <h5 class="text-white px-4 mb-4">
+                <i class="fas fa-cog me-2"></i>Admin
+            </h5>
+            <nav class="nav flex-column">
+                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a class="nav-link active" href="{{ url_for('admin_pages') }}">
+                    <i class="fas fa-file-alt me-2"></i>Páginas
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_files') }}">
+                    <i class="fas fa-upload me-2"></i>Archivos
+                </a>
+                <a class="nav-link" href="{{ url_for('home') }}" target="_blank">
+                    <i class="fas fa-external-link-alt me-2"></i>Ver Sitio
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-10 py-4">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Gestión de Páginas</h2>
+                    <a href="{{ url_for('admin_new_page') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Nueva Página
+                    </a>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Slug</th>
+                                    <th>Autor</th>
+                                    <th>Estado</th>
+                                    <th>Vistas</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for page in pages %}
+                                    <tr>
+                                        <td>{{ page.title }}</td>
+                                        <td><code>{{ page.slug }}</code></td>
+                                        <td>{{ page.author.username }}</td>
+                                        <td>
+                                            {% if page.is_published %}
+                                                <span class="badge bg-success">Publicada</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Borrador</span>
+                                            {% endif %}
+                                            {% if page.is_private %}
+                                                <span class="badge bg-warning">Privada</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ page.views }}</td>
+                                        <td>
+                                            <a href="{{ url_for('view_page', slug=page.slug) }}" class="btn btn-sm btn-info" target="_blank">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('admin_edit_page', id=page.id) }}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{{ url_for('admin_delete_page', id=page.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta página?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Vulnerability Info -->
+                <div class="card mt-4 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <i class="fas fa-bug me-2"></i>Vulnerabilidad: IDOR
+                    </div>
+                    <div class="card-body">
+                        <p>La edición de páginas es vulnerable a <strong>IDOR (Insecure Direct Object Reference)</strong>.</p>
+                        <p>Cualquier usuario logueado puede editar cualquier página cambiando el ID en la URL:</p>
+                        <code>/admin/pages/edit/1</code> → cambiar a <code>/admin/pages/edit/3</code>
+                        <p class="mb-0 mt-2"><strong>Fix:</strong> Verificar que el usuario sea el autor o admin antes de permitir edición.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
