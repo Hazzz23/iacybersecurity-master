@@ -1,0 +1,64 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+.coverage
+htmlcov/
+logs/coverage_html/
+
+# ===== Lab data (runtime, se auto-crea) =====
+*.db
+*.db-journal
+*.sqlite
+**/database/cms.db
+**/database/lab_history.db
+tienda_kirby/kirby.db
+logs/*.log
+*.backup.*
+
+# ===== Artefactos de export (runtime) =====
+# Reportes generados: reproducibles con `python -m lab.validation` y
+# `start.py --demo --report`. Versionarlos solo aporta ruido con sello
+# de tiempo. Si uno concreto sirve como evidencia, agregalo con -f.
+**/reports/
+**/logs/detection_metrics.*
+security_report.html
+attack_results.*
+analyses.*
+attack_report.md
+
+# ===== Uploads runtime =====
+**/static/uploads/*
+!**/static/uploads/.gitkeep
+
+# ===== Temporales de tests e2e (no commitear) =====
+*.test_backup
+*.reset_cycle_bak
+*.verifybak
+*.manualbak
+_manual_kirby_cycle.py
+_verify_cycle.py
+
+# ===== Secrets / entorno =====
+.env
+.env.*
+!.env.example
+
+# ===== Editor / SO =====
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ===== Claude Code (local) =====
+.claude/settings.local.json
+
+# ===== Flask instance (runtime) =====
+instance/
